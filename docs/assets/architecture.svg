@@ -61,7 +61,7 @@
   <text class="bs" x="808" y="243" text-anchor="end">rows of the newest ingest_date</text>
   <rect class="box hl" x="310" y="272" width="520" height="80" rx="8"/>
   <text class="bt" x="324" y="294">marts · external Parquet</text>
-  <text class="bs" x="324" y="312">crm_customers_current.sql …</text>
+  <text class="bs" x="324" y="312">crm_active_customers_by_segment.sql …</text>
   <rect class="row" x="322" y="320" width="496" height="28" rx="6"/>
   <text class="rt" x="334" y="339">dedup · tests · docs</text>
   <text class="bs" x="808" y="339" text-anchor="end">_&lt;system&gt;__models.yml</text>
