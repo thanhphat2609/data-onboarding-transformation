@@ -1,9 +1,9 @@
 # Checks on every pull request and every push to main. Nothing is deployed here; a green run on main is what the
 # Deploy workflow waits for. Same flow as data-onboarding-orchestration (its ADR-0012).
 #
-# dbt parse only: it builds the manifest (every model, source and test file is valid Jinja/YAML, every ref/source
-# resolves) without connecting to a warehouse, so it runs with no Azure credentials and no real data. It will not
-# catch a SQL error that only appears when a query actually runs against DuckDB.
+# dbt parse checks that every file is valid and every ref/source resolves. dbt build then runs every model and test on a
+# small sample lake (scripts/sample_lake.py), so a SQL error fails here and not on the VM. No Azure credentials, no real
+# data.
 name: CI
 
 on:
@@ -20,8 +20,8 @@ permissions:
   contents: read
 
 jobs:
-  dbt-parse:
-    name: dbt parse (project only, no warehouse)
+  dbt:
+    name: dbt parse and build (sample data)
     runs-on: ubuntu-24.04
     env:
       DBT_TARGET: local
@@ -33,5 +33,6 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
-      - run: mkdir -p .lake/curated   # DuckDB does not create the external_root folder itself
+      - run: python scripts/sample_lake.py
       - run: dbt parse
+      - run: dbt build

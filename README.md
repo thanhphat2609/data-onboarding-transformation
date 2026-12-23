@@ -4,7 +4,7 @@ Transformation layer for onboarded data: **dbt models on DuckDB (dbt-duckdb)** t
 
 ## Status
 
-**v0.1.0: initial project setup.** dbt project, profiles for a local lake and ADLS, first staging model and mart. Not yet run against a real storage account.
+**v0.1.0, prototype.** Models for the CRM and shop customers (staging, intermediate, one mart each), run by Airflow after each ingestion ([demo](#demo-video)).
 
 ## How it fits
 
@@ -36,6 +36,7 @@ models/
   staging/<system>/    _<system>__sources.yml, stg_<system>__<table>.sql
   marts/<system>/      models written to the transformation container
 macros/                latest_snapshot(): rows of the most recent ingest day
+scripts/               sample_lake.py: sample data for a local or CI run
 analyses/ seeds/ snapshots/
 ```
 
@@ -44,9 +45,8 @@ analyses/ seeds/ snapshots/
 ```bash
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # Linux/macOS: .venv/bin/pip
-cp .env.example .env                              # fill in the storage account and lake roots
-dbt debug
-dbt build                                         # DBT_TARGET=local (default) or azure
+python scripts/sample_lake.py                     # sample data under .lake/, no storage account needed
+dbt build                                         # DBT_TARGET=local is the default
 ```
 
 | Variable | Meaning |
@@ -58,7 +58,7 @@ dbt build                                         # DBT_TARGET=local (default) o
 | `LAKE_CURATED_ROOT` | e.g. `abfss://transformation@<account>.dfs.core.windows.net/dbt` |
 | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` | Service principal for CI; empty = use `az login` |
 
-For the local target, put Parquet in the same layout under `.lake/raw/parquet/` and create `.lake/curated/` (DuckDB does not create missing folders on local disk).
+To read the real lake, copy `.env.example` to `.env`, fill it in, load it and run `dbt debug`, then `dbt build`. The sample needs a `data_type` on every source column (`_<system>__sources.yml`); a table that already has local data is kept.
 
 On Windows, if `pip install` fails with a missing file under `metricflow_semantic_interfaces`, the path is too long: create the venv in a short path or enable long paths.
 
@@ -88,8 +88,8 @@ discarding it silently; nothing should ever commit there by hand.
 | 0 – Setup | dbt project, profiles, first models (**v0.1.0**) | |
 | 1 – Azure dev run | `dbt build --target azure` against the dev storage account; transformation container and permissions | Dev ADLS access (ingestion Phase 0) |
 | 2 – Models per onboarded table | Staging + marts for each ingestion job; tests and docs | Ingestion jobs landing data |
-| 3 – Airflow DAG | DAG in `dags/transformation/` of the shared Airflow, scheduled on the Asset of each published table (ingestion ADR-0008), runs `dbt build --select source:<system>+` | Ingestion Phase 5: `publish` emits Assets |
-| 4 – CI | `dbt build` on a local lake in pull requests | |
+| 3 – Airflow DAG (**done**) | One DAG per file in `pipelines/transformations/` of data-onboarding-orchestration, run when its ingestion has published (ADR-0004 there) | |
+| 4 – CI (**done**) | `dbt build` on a sample lake in pull requests | |
 
 ## Conventions
 
