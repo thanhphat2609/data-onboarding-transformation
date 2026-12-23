@@ -17,10 +17,16 @@ sources:
         description: "Ingestion job mysql-shop-customers-manual: shop.customers (id, name, email, updated_at)."
         columns:
           - name: customer_id
+            data_type: integer
           - name: full_name
+            data_type: varchar
           - name: email
+            data_type: varchar
           - name: updated_at
+            data_type: timestamp
           - name: ingest_date
             description: Hive partition of the landing; one snapshot per day.
           - name: _ingest_run_id
+            data_type: varchar
           - name: _ingested_at
+            data_type: timestamp
